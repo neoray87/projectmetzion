@@ -26,6 +26,8 @@ public class ReportActivity extends AppCompatActivity {
     public static final String EXTRA_TITLE = "title";
     public static final String EXTRA_LOCATION = "location";
     public static final String EXTRA_PHONE = "phone";
+    public static final String EXTRA_PHOTO = "photo";
+    public static final String KEY_PHOTO = "photo";
 
     private EditText etTitle;
     private EditText etLocation;
@@ -41,6 +43,11 @@ public class ReportActivity extends AppCompatActivity {
                 if (bitmap != null) {
                     photo = bitmap;
                     ivPhoto.setImageBitmap(photo);
+                    tvPhotoStatus.setText("התמונה נוספה!");
+                }
+                else
+                {
+                    Toast.makeText(this, "התמונהְְְְְ בוטלה", Toast.LENGTH_SHORT).show();
                 }
             });
     private final ActivityResultLauncher<String> permissionLauncher =
@@ -54,6 +61,11 @@ public class ReportActivity extends AppCompatActivity {
                     btnSettings.setVisibility(View.VISIBLE);
                 }
             });
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putParcelable(KEY_PHOTO, photo);
+    }
     @Override
     protected void onResume() {
         super.onResume();
@@ -70,28 +82,37 @@ public class ReportActivity extends AppCompatActivity {
         etTitle = findViewById(R.id.etTitle);
         etLocation = findViewById(R.id.etLocation);
         etPhone = findViewById(R.id.etPhone);
-        Button btnSave = findViewById(R.id.btnSave);
-        Button btnCancel = findViewById(R.id.btnCancel);
+        ivPhoto = findViewById(R.id.ivPhoto);
+        tvPhotoStatus = findViewById(R.id.tvPhotoStatus);
         btnSettings = findViewById(R.id.btnSettings);
         btnPhoto = findViewById(R.id.btnPhoto);
+        Button btnSave = findViewById(R.id.btnSave);
+        Button btnCancel = findViewById(R.id.btnCancel);
 
-
+        if (savedInstanceState != null) {
+            photo = savedInstanceState.getParcelable(KEY_PHOTO);
+            if (photo != null) {
+                ivPhoto.setImageBitmap(photo);
+                tvPhotoStatus.setText("התמונה נוספה!");
+            }
+        }
         btnSave.setOnClickListener(v -> save());
 
-        btnCancel.setOnClickListener(v ->
-        {
+        btnCancel.setOnClickListener(v -> {
             setResult(Activity.RESULT_CANCELED);
             finish();
         });
+
         btnSettings.setOnClickListener(v -> startActivity(
                 new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.fromParts("package", getPackageName(), null))));
+
         btnPhoto.setOnClickListener(v -> {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
                     == PackageManager.PERMISSION_GRANTED) {
-                cameraLauncher.launch(null);                       // אושרה
+                cameraLauncher.launch(null);
             } else if (shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
-                new AlertDialog.Builder(this)                      // סורבה פעם אחת
+                new AlertDialog.Builder(this)
                         .setTitle("צריך גישה למצלמה")
                         .setMessage("כדי לצלם את הפריט צריך הרשאה למצלמה.")
                         .setPositiveButton("אישור", (d, w) ->
@@ -99,14 +120,9 @@ public class ReportActivity extends AppCompatActivity {
                         .setNegativeButton("ביטול", null)
                         .show();
             } else {
-                permissionLauncher.launch(Manifest.permission.CAMERA);  // ראשונה, או חסומה
+                permissionLauncher.launch(Manifest.permission.CAMERA);
             }
         });
-        ivPhoto = findViewById(R.id.ivPhoto);
-        Button btnPhoto = findViewById(R.id.btnPhoto);
-        btnPhoto.setOnClickListener(v -> permissionLauncher.launch(Manifest.permission.CAMERA));
-        // TODO 1: בלחיצה על btnCancel: setResult(RESULT_CANCELED) ואז finish()
-
     }
 
     // TODO 2: בדיקת קלט, ואז החזרת הפרטים ב-Intent
@@ -130,6 +146,9 @@ public class ReportActivity extends AppCompatActivity {
 
         // TODO 2ב
         Intent data = new Intent();
+        if (photo != null) {
+            data.putExtra(EXTRA_PHOTO, photo);
+        }
         data.putExtra(EXTRA_TITLE, title);
         data.putExtra(EXTRA_LOCATION, location);
         data.putExtra(EXTRA_PHONE, phone);

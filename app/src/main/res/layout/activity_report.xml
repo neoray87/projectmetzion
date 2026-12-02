@@ -46,6 +46,7 @@
             android:layout_width="365dp"
             android:layout_height="48dp"
             android:gravity="center"
+            android:textColor="@color/white"
             android:textSize="15sp" />
 
         <Button

@@ -1,5 +1,7 @@
 package com.example.myapplication;
 
+import android.graphics.Bitmap;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -11,6 +13,8 @@ public class FoundItem {
     private String location;
     private String finderPhone;
     private long createdAt;
+    private Bitmap photo;
+
 
     public FoundItem(String title, String location, String finderPhone) {
         this.title = title;
@@ -18,8 +22,17 @@ public class FoundItem {
         this.finderPhone = finderPhone;
         this.createdAt = System.currentTimeMillis();
     }
+    public Bitmap getPhoto()
+    {
+        return photo;
+    }
+    public void setPhoto(Bitmap photo)
+    {
+        this.photo = photo;
+    }
 
-    public String getTitle() {
+    public String getTitle()
+    {
         return title;
     }
 

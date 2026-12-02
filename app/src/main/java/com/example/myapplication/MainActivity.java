@@ -3,7 +3,11 @@ package com.example.myapplication;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -19,15 +23,25 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvCount;
     private TextView tvLatest;
     private Button btnNavigate;
+    private ImageView ivLatest;
     private Button btnShare;
 
     // TODO 3: Intent מפורש + תוצאה. מסך הדיווח מחזיר את פרטי המציאה
     private final ActivityResultLauncher<Intent> reportLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                // RESULT_OK ו-getData לא null -> ליצור FoundItem משלושת ה-extras,
-                //   ItemRepository.add, refresh() ו-Toast "הדיווח נוסף"
-                // אחרת (ביטול או כפתור חזור) -> Toast "הדיווח בוטל"
-
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    Intent data = result.getData();
+                    String title = data.getStringExtra(ReportActivity.EXTRA_TITLE);
+                    String location = data.getStringExtra(ReportActivity.EXTRA_LOCATION);
+                    String phone = data.getStringExtra(ReportActivity.EXTRA_PHONE);
+                    FoundItem item = new FoundItem(title, location, phone);
+                    item.setPhoto(data.getParcelableExtra(ReportActivity.EXTRA_PHOTO));
+                    ItemRepository.add(item);
+                    refresh();
+                    Toast.makeText(this, "הדיווח נוסף", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, "הדיווח בוטל", Toast.LENGTH_SHORT).show();
+                }
             });
 
     @Override
@@ -41,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
         btnShare = findViewById(R.id.btnShare);
         Button btnReport = findViewById(R.id.btnReport);
         Button btnCallOffice = findViewById(R.id.btnCallOffice);
+        ivLatest = findViewById(R.id.ivLatest);
         btnCallOffice.setOnClickListener(v -> IntentHelper.dial(this, OFFICE_PHONE));
         btnNavigate.setOnClickListener(v -> {
             FoundItem latest = ItemRepository.getLatest();
@@ -65,26 +80,9 @@ public class MainActivity extends AppCompatActivity {
 
         refresh();
         btnReport.setOnClickListener(v -> {
-            launcher.launch(new Intent(this, ReportActivity.class));
-       });
+            reportLauncher.launch(new Intent(this, ReportActivity.class));
+        });
     }
-        ActivityResultLauncher<Intent> launcher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
-                if (result.getResultCode() == Activity.RESULT_OK)
-                {
-                    String location = result.getData().getStringExtra(ReportActivity.EXTRA_LOCATION);
-                    String phone = result.getData().getStringExtra(ReportActivity.EXTRA_PHONE);
-                    String title = result.getData().getStringExtra(ReportActivity.EXTRA_TITLE);
-                    FoundItem item = new FoundItem(title, location, phone);
-                    ItemRepository.add(item);
-                    refresh();
-                }
-                else
-                {
-                    Toast.makeText(this, "הדיווח בוטל", Toast.LENGTH_SHORT).show();
-                }
-            });
 
 
 
@@ -99,9 +97,16 @@ public class MainActivity extends AppCompatActivity {
             btnShare.setEnabled(false);
             return;
         }
+
+        ivLatest.setImageBitmap(latest.getPhoto());
+        ivLatest.setVisibility(View.VISIBLE);
         String details = latest.getTitle() + " • " + latest.getLocation() + " (" + latest.getTimeText() + ")";
         tvLatest.setText(details);
         btnNavigate.setEnabled(true);
         btnShare.setEnabled(true);
+        if(latest.getPhoto() == null)
+        {
+            ivLatest.setImageResource(android.R.drawable.ic_menu_gallery);
+        }
     }
 }
