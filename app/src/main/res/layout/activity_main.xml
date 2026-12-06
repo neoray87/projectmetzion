@@ -1,42 +1,12 @@
 <androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/drawer_layout" android:layout_width="match_parent" android:layout_height="match_parent">
     <!--  תוכן המסך: סרגל עליון, הרשימה, והודעה כשהרשימה ריקה  -->
-
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="#3B5BA9"
-            app:title="מציאון"
-            app:titleTextColor="#FFFFFF"/>
-
-        <ListView
-            android:id="@+id/lvItems"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:divider="#DDDDDD"
-            android:dividerHeight="1dp" />
-
-
-        <TextView
-            android:id="@+id/tvEmpty"
-            android:background="@drawable/badge_returned"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:padding="32dp"
-            android:textSize="18sp"
-            android:visibility="gone"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <androidx.appcompat.widget.Toolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" android:background="#3B5BA9" app:title="מציאון" app:titleTextColor="#FFFFFF"/>
+        <!--  שלב 4: פס טעינה בזמן שהמציאות נטענות ברקע  -->
+        <ProgressBar android:id="@+id/progressLoad" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:indeterminate="true" android:visibility="gone"/>
+        <ListView android:id="@+id/lvItems" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="#DDDDDD" android:dividerHeight="1dp"/>
+        <TextView android:id="@+id/tvEmpty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="32dp" android:textSize="18sp" android:visibility="gone"/>
     </LinearLayout>
-    <com.google.android.material.navigation.NavigationView
-    android:id="@+id/nav_view"
-    android:layout_width="wrap_content"
-    android:layout_height="match_parent"
-    android:layout_gravity="start"
-    app:menu="@menu/drawer_menu" />
     <!--  תפריט הצד: מרחף מעל התוכן  -->
+    <com.google.android.material.navigation.NavigationView android:id="@+id/nav_view" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="start" app:menu="@menu/drawer_menu"/>
 </androidx.drawerlayout.widget.DrawerLayout>

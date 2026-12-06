@@ -1,5 +1,4 @@
 package com.example.myapplication;
-
 import android.graphics.Bitmap;
 
 import java.text.SimpleDateFormat;
@@ -15,7 +14,8 @@ public class FoundItem {
     private long createdAt;
     private Bitmap photo;   // שלב 2: תמונה מהמצלמה, או null
     private String imageUrl;  // שלב 3: תמונה מהאינטרנט (לדוגמאות), או null
-    private boolean returned = false; // שלב 3: הוחזר לבעלים?
+    private boolean returned; // שלב 3: הוחזר לבעלים?
+    long minutes = (System.currentTimeMillis() - createdAt) / 60000;
 
     public FoundItem(String title, String location, String finderPhone) {
         this.title = title;
@@ -64,6 +64,31 @@ public class FoundItem {
 
     public boolean hasPhone() {
         return finderPhone != null && !finderPhone.isEmpty();
+    }
+
+    // שלב 4, TODO 1: "לפני X דקות". מחושב מחדש בכל קריאה, ולכן משתנה עם הזמן
+    public String getAgeText() {
+        long minutes = (System.currentTimeMillis() - createdAt) / 60000;
+        if (minutes < 1) {
+            return "עכשיו";
+        }
+        if (minutes < 60) {
+            return "לפני " + minutes + " דק'";
+        }
+        long hours = minutes / 60;
+        if (hours < 24) {
+            return "לפני " + hours + " שע'";
+        }
+        long days = hours / 24;
+        if (days == 1) {
+            return "אתמול";
+        }
+        return "לפני " + days + " ימים";
+    }
+
+    // שלב 4: למציאות לדוגמה, כדי לראות זמנים שונים ברשימה
+    public void setMinutesAgo(int minutes) {
+        this.createdAt = System.currentTimeMillis() - minutes * 60000L;
     }
 
     public String getTimeText() {
