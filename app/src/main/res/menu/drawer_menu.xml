@@ -1,0 +1,7 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/menu_report" android:icon="@android:drawable/ic_menu_add" android:title="דווח על מציאה"/>
+    <item android:id="@+id/menu_open_only" android:checkable="true" android:icon="@android:drawable/ic_menu_view" android:title="רק מה שלא הוחזר"/>
+    <item android:id="@+id/menu_share" android:icon="@android:drawable/ic_menu_share" android:title="שתף את האחרונה"/>
+    <item android:id="@+id/menu_call_office" android:icon="@android:drawable/ic_menu_call" android:title="התקשר למזכירות"/>
+    <item android:id="@+id/menu_about" android:icon="@android:drawable/ic_menu_info_details" android:title="אודות"/>
+</menu>

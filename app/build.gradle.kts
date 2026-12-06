@@ -32,7 +32,7 @@ android {
 }
 
 dependencies {
-
+    implementation(libs.picasso)
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)
