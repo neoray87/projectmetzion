@@ -43,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
     // הטלפון של מזכירות בית הספר. להחליף במספר אמיתי
     public static final String OFFICE_PHONE = "0501234567";
     private static final String KEY_OPEN_ONLY = "openOnly";
-    private static final long REFRESH_MS = 60 * 1000;   // שלב 4: פעם בדקה
+    private static final long REFRESH_MS = 60 * 1000;
 
     // מה שמוצג עכשיו. לא תמיד שווה לכל הרשימה: יש סינון "רק מה שלא הוחזר"
     private final ArrayList<FoundItem> shownItems = new ArrayList<>();
@@ -58,7 +58,9 @@ public class MainActivity extends AppCompatActivity {
     private final Runnable refreshTicker = new Runnable() {
         @Override
         public void run() {
-            // מרעננים את ה-adapter, ומכניסים את this שוב לתור בעוד REFRESH_MS
+            adapter.notifyDataSetChanged();
+            handler.postDelayed(this, REFRESH_MS);
+            Toast.makeText(MainActivity.this, "רענון", Toast.LENGTH_SHORT).show();
         }
     };
     private boolean openOnly = false;
@@ -139,12 +141,19 @@ public class MainActivity extends AppCompatActivity {
         initializeMenu();
         refreshList();
 
-        // שלב 4, TODO 3: טעינה ברקע. המסך זמין מיד, והרשימה מתמלאת כשהטעינה מסתיימת
         progressLoad = findViewById(R.id.progressLoad);
         if (!ItemRepository.isLoaded()) {
             progressLoad.setVisibility(View.VISIBLE);
             tvEmpty.setText("טוען מציאות…");
         }
+
+        ItemRepository.loadDemoItems(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            progressLoad.setVisibility(View.GONE);
+            refreshList();
+        });
         // קוראים ל-ItemRepository.loadDemoItems עם lambda. בתוכה: אם isFinishing או isDestroyed – יוצאים.
         // אחרת: מסתירים את progressLoad וקוראים ל-refreshList
     }
@@ -153,13 +162,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // מרעננים מיד, מוציאים מהתור את refreshTicker (שלא יהיו שניים), ומכניסים אותו בעוד REFRESH_MS
+        handler.removeCallbacks(refreshTicker);
+        handler.postDelayed(refreshTicker, REFRESH_MS);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        // מוציאים מהתור את refreshTicker
+        handler.removeCallbacks(refreshTicker);
     }
 
     // שלב 3: בונים מחדש את מה שמוצג, לפי הסינון, ומודיעים ל-Adapter
